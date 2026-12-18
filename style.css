@@ -318,3 +318,7 @@ form .pill-btn{justify-self:start}
 /* ikone društvenih mreža: centriranje u krugu (nadjačava footer.site a) */
 footer.site .soc a{display:grid;place-items:center;line-height:0}
 footer.site .soc svg{display:block;margin:auto}
+
+/* robustno za iOS Safari: flex umjesto grid, ikone fiksne veličine */
+footer.site .soc a{display:flex!important;align-items:center;justify-content:center;padding:0;margin:0;line-height:1;flex:none;box-sizing:border-box}
+footer.site .soc svg{display:block;flex:none;width:17px;height:17px;margin:0}
