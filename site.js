@@ -50,13 +50,12 @@ $$('[data-count]').forEach(e=>io.observe(e));
 /* cijev: vruća linija koja se oblaže izolacijom dok skrolaš */
 const main=$('#main'),foot=$('#foot');
 if(main&&foot){
-document.body.insertAdjacentHTML('beforeend','<svg id="pipe" aria-hidden="true"><defs><mask id="pm" maskUnits="userSpaceOnUse"><path id="pMk" fill="none" stroke="#fff" stroke-linecap="round"/></mask></defs><path class="hot" id="pHot"/><g mask="url(#pm)"><path class="j1" id="pJ1"/><path class="j2" id="pJ2"/><path class="j3" id="pJ3"/><path class="bd" id="pBd"/></g><g id="nodes"></g><g id="head"><circle class="halo" r="20"/><circle class="core" r="11"/><circle class="dot" r="4"/></g></svg>');
+document.body.insertAdjacentHTML('beforeend','<svg id="pipe" aria-hidden="true"><path id="pMk" fill="none" stroke="none"/><path class="hot" id="pHot"/><g><path class="j1" id="pJ1"/><path class="j2" id="pJ2"/><path class="j3" id="pJ3"/><path class="bd" id="pBd"/></g><g id="nodes"></g><g id="head"><circle class="halo" r="20"/><circle class="core" r="11"/><circle class="dot" r="4"/></g></svg>');
 const svg=$('#pipe'),mk=$('#pMk'),head=$('#head'),nodesG=$('#nodes'),P=['pHot','pJ1','pJ2','pJ3','pBd','pMk'].map(id=>document.getElementById(id));
-let L=0,y0=0,y1=1,nodes=[];
+let L=0,y0=0,y1=1,nodes=[],TY=[],TX=[],TS=1,bdN=-1;
 const build=()=>{
  const secs=[...main.children].filter(s=>s.offsetHeight>0),W=document.documentElement.clientWidth,H=document.documentElement.scrollHeight,mob=W<640,k=mob?.55:1;
  svg.setAttribute('height',H);svg.style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- const m=$('#pm');m.setAttribute('x',0);m.setAttribute('y',0);m.setAttribute('width',W);m.setAttribute('height',H);
  const g=mob?9:Math.max(16,(W-Math.min(W,1280))/2+Math.max(W*.04,20)/2),xl=g,xr=W-g,R=mob?16:30;
  const top=main.getBoundingClientRect().top+scrollY;
  const ys=secs.map(s=>s.getBoundingClientRect().top+scrollY).concat(foot.getBoundingClientRect().top+scrollY+40);
@@ -65,16 +64,18 @@ const build=()=>{
   d+=` V${y-R} Q${x} ${y} ${x+dir*R} ${y} H${nx-dir*R} Q${nx} ${y} ${nx} ${y+R}`;pts.push([x,y-R*3]);side=1-side}
  y1=ys[ys.length-1];
  P.forEach(p=>p.setAttribute('d',d));
- [['pJ1',14],['pJ2',9],['pJ3',2.4],['pBd',18],['pMk',24]].forEach(([id,w])=>document.getElementById(id).setAttribute('stroke-width',w*k));
- L=mk.getTotalLength();mk.style.strokeDasharray=L;
+ [['pJ1',14],['pJ2',9],['pJ3',2.4],['pBd',18]].forEach(([id,w])=>document.getElementById(id).setAttribute('stroke-width',w*k));
+ L=mk.getTotalLength();TS=Math.max(2,L/3000);TY=[];TX=[];for(let l=0;l<=L+TS;l+=TS){const q=mk.getPointAtLength(Math.min(l,L));TX.push(q.x);TY.push(q.y)}bdN=-1;
  nodesG.innerHTML=pts.map(p=>`<circle class="node" r="${7*k+1}" cx="${p[0]}" cy="${p[1]}"/>`).join('');nodes=[...nodesG.children].map((c,i)=>({c,y:pts[i][1]}));
  tick()};
 const tick=()=>{
  const y=document.documentElement.scrollTop,vh=innerHeight;
  if(L){const target=y+vh*.62;let p=(target-y0)/(y1-y0);p=Math.max(0,Math.min(1,p));
-  let lo=0,hi=L;for(let i=0;i<22;i++){const mm=(lo+hi)/2;mk.getPointAtLength(mm).y<target?lo=mm:hi=mm}
-  const len=p>=1?L:lo;mk.style.strokeDashoffset=L-len;
-  const pt=mk.getPointAtLength(len);head.setAttribute('transform',`translate(${pt.x} ${pt.y}) scale(${innerWidth<640?.6:1})`);head.style.opacity=(target<y0||p>=1)?0:1;
+  let lo=0,hi=TY.length-1;while(lo<hi){const mm=(lo+hi)>>1;TY[mm]<target?lo=mm+1:hi=mm}
+  const len=p>=1?L:Math.min(L,lo*TS);
+  const sg=`${len} ${L+10}`;['pJ1','pJ2','pJ3'].forEach(id=>document.getElementById(id).style.strokeDasharray=sg);
+  const n=Math.ceil(len/55)+1;if(n!==bdN){bdN=n;document.getElementById('pBd').style.strokeDasharray='3 52 '.repeat(n)+'0 '+(L+60)}
+  const i=Math.min(lo,TY.length-1);const pt={x:TX[i],y:TY[i]};head.setAttribute('transform',`translate(${pt.x} ${pt.y}) scale(${innerWidth<640?.6:1})`);head.style.opacity=(target<y0||p>=1)?0:1;
   nodes.forEach(n=>n.c.classList.toggle('on',n.y<target))}};
 window.pipeTick=tick;
 let raf;addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)},{passive:true});
