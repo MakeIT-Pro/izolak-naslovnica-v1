@@ -1,4 +1,8 @@
 {
+/* uvijek početi od vrha (Chrome na mobitelu vraća staru poziciju skrolanja) */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const toTop=()=>{if(!location.hash)window.scrollTo({top:0,left:0,behavior:'instant'})};
+toTop();addEventListener('load',()=>{toTop();setTimeout(toTop,150)});addEventListener('pageshow',e=>{if(e.persisted)toTop()});
 /* zajednicki dio: izbornik, cijev koja se oblaže dok skrolaš, hero, djelatnosti, brojači, obrasci, kolačići */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
