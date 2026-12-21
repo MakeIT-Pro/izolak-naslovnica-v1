@@ -33,11 +33,11 @@ if(tb&&window.IND){const T=window.IND,arrow='<svg width="18" height="18" viewBox
  tb.innerHTML=T.map((t,i)=>`<button role="tab" id="t${i}" aria-controls="stage" aria-selected="${i===0}" tabindex="${i?-1:0}">${t.n}<span>${arrow}</span></button>`).join('');
  const show=i=>{const t=T[i];[...tb.children].forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});stg.setAttribute('aria-labelledby','t'+i);
   stg.innerHTML=`<span class="ph" role="img" aria-label="${t.alt}" style="background-image:url(img/${t.img}.jpg)"></span><div class="stage-in"><h3>${t.n}</h3><p>${t.d}</p><ul class="tags">${t.l.map(x=>`<li>${x}</li>`).join('')}</ul><small>Projekti: <b>${t.r}</b></small></div>`;
-  try{localStorage.setItem('izl-ind',i)}catch(e){}};
+};
  tb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show([...tb.children].indexOf(b))});
  tb.addEventListener('keydown',e=>{const c=[...tb.children].findIndex(b=>b.getAttribute('aria-selected')==='true');let n;
   if(['ArrowDown','ArrowRight'].includes(e.key))n=(c+1)%T.length;else if(['ArrowUp','ArrowLeft'].includes(e.key))n=(c-1+T.length)%T.length;else return;e.preventDefault();show(n);tb.children[n].focus()});
- let s0=0;try{s0=+localStorage.getItem('izl-ind')||0}catch(e){}show(Math.min(s0,T.length-1))}
+ show(0)}
 
 /* ulazne animacije */
 const rv=$$('.head,.s,.p,.st,.n,.about-ph,.about-tx,.faq details,.jobs,.fbox,.ask-l,.stage,.tabs,.cta,.mat,.gal,.ticks li,.rv-me');
