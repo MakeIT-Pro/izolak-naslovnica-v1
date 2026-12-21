@@ -105,8 +105,10 @@ const ft=$('#ftabs');
 if(ft){const bs=$$('button',ft),show=i=>{bs.forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=j!==i})};
  bs.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
  ft.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const c=bs.findIndex(b=>b.getAttribute('aria-selected')==='true'),n=(c+1)%2;show(n);bs[n].focus()});
- const box=$('#upit'),goBox=()=>{if(box)box.scrollIntoView({block:'start',behavior:'instant'})};
- const fromHash=()=>{if(location.hash==='#posao'){show(1);goBox()}else if(location.hash==='#upit'){show(0);goBox()}};fromHash();addEventListener('hashchange',fromHash);addEventListener('load',()=>{fromHash();setTimeout(fromHash,200)})}
+ const box=$('#upit'),de=document.documentElement;
+ const goBox=()=>{if(!box)return;de.style.scrollBehavior='auto';const nh=$('#nav'),off=(nh?nh.offsetHeight:80)+8;window.scrollTo(0,Math.max(0,box.getBoundingClientRect().top+scrollY-off));de.style.scrollBehavior=''};
+ const fromHash=()=>{const h=location.hash;if(h!=='#posao'&&h!=='#upit')return;show(h==='#posao'?1:0);goBox()};
+ fromHash();addEventListener('hashchange',fromHash);addEventListener('load',()=>{fromHash();[150,400,900].forEach(t=>setTimeout(fromHash,t))});addEventListener('pageshow',fromHash)}
 
 /* karta tek uz privolu */
 const mb=$('#mapBtn');if(mb)mb.addEventListener('click',()=>{$('#mapNote').textContent='Na pravoj stranici ovdje se sada učitava Google karta. Bez privole za kolačiće karta se ne učitava i Google ne dobiva podatke o posjetitelju.';mb.remove()});
